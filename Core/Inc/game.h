@@ -17,6 +17,7 @@
 #define BRICK_ROWS 5
 #define BRICK_COLS 8
 #define BRICK_W 20
+#define BRICK_H 6
 #define BRICK_TOP 16
 
 #define PADDLE_W 28
@@ -25,7 +26,7 @@
 #define BALL_SIZE 3
 #define MAX_LIVES 3
 
-#define MPX 1000 // ms per pixel
+#define MPX 1000 // milli-pixels per pixel
 
 typedef enum {
     STATE_TITLE, STATE_SERVE, STATE_PLAY, STATE_PAUSED,
@@ -36,7 +37,7 @@ typedef struct {
     GameState state;
     uint32_t state_ms; // time spent in this state
     int32_t ball_x, ball_y; // top-left corner, milli-pixels
-    int32_t vx, vy; // px/s, which equals milli-pixels per ms
+    int32_t vx, vy; // px/s = milli-pixels per ms
     int16_t paddle_x; // left edge, px
     uint8_t bricks[BRICK_ROWS][BRICK_COLS]; // hits left, 0 = empty
     uint8_t bricks_left, lives, level;
