@@ -1,5 +1,5 @@
 /**
- * @file guitar_io.h
+ * @file board_io.h
  * @author Hayden Schultz
  * @brief Hardware layer for the Guitar Hero game logic.
  * @date 2026-11-04
@@ -9,8 +9,8 @@
  * 
  */
 
-#ifndef GUITAR_IO_H
-#define GUITAR_IO_H
+#ifndef BOARD_IO_H
+#define BOARD_IO_H
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -23,7 +23,7 @@
  * Enables the GPIOB/C clocks, sets LEDs as push-pull outputs
  * and buttons as inputs with pull-ups. Call once on start.
  */
-void guitar_io_init(void);
+void board_io_init(void);
 
 /**
  * @brief Read raw button state.
@@ -72,5 +72,8 @@ void led_set(uint8_t i, bool on);
  * @brief Turn all LEDs off.
  */
 void leds_all_off(void);
+
+/** Show lives on the LEDs: 3 is green, 2 yellow, 1 red, 0 off. */
+void lives_show(uint8_t n);
 
 #endif

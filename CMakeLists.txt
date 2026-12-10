@@ -70,10 +70,15 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/graphics/Adafruit_TFTShield18_API.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/dwt_module.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/buzzer.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/guitar_io.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/guitar.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/board_io.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/game_timer.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/song.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/game.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/physics.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/events.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/levels.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/pot.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/sfx.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/render.c
 )
 
 # Add include paths

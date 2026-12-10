@@ -37,8 +37,10 @@
 #include "stm32h5xx_hal_tim.h"
 
 #include "game_timer.h"
-#include "guitar_io.h"
-#include "guitar.h"
+#include "board_io.h"
+#include "game.h"
+#include "pot.h"
+#include "render.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -200,15 +202,16 @@ int main(void)
 
   /* Place extra user setup code here */
 
-  timer_init();
-  guitar_io_init();
-  guitar_init();
+   board_io_init();
+  pot_init();
+  game_init();
+  timer_init(); // KEEP LAST
 
   while (1)
   {
     /* Place application loop code here */
 
-    guitar_update();
+    render_frame();
 
     /* USER CODE END WHILE */
 

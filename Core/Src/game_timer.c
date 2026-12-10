@@ -8,8 +8,10 @@
 #include "game_timer.h"
 #include "stm32h533xx.h"
 #include "stm32h5xx.h"
-#include "guitar_io.h"
-#include "guitar.h"
+#include "board_io.h"
+#include "game.h"
+#include "pot.h"
+#include "sfx.h"
 
 // Shared state: volatile because ISR changes it outside of main loop
 static volatile uint32_t ms_count = 0;
@@ -46,8 +48,10 @@ void TIM2_IRQHandler(void) {
         TIM2->SR = ~TIM_SR_UIF; // Clear
 
         ms_count++;
+        pot_sample();
         buttons_sample();
-        guitar_tick();
+        game_tick();
+        sfx_tick();
         
         if (ms_count % FRAME_MS == 0) {
             frame_flag = true;

@@ -1,5 +1,5 @@
 /**
- * @file guitar_io.c
+ * @file board_io.c
  * @author Hayden Schultz, Frank Santen
  * @brief Hardware layer for Guitar Hero game.
  * @date 2026-11-04
@@ -20,7 +20,7 @@
  *   BTN4 (yellow): PB0; CN7-34
  */
 
-#include "guitar_io.h"
+#include "board_io.h"
 #include "Adafruit_TFTShield18_Macros.h"
 #include "main.h"
 #include "stm32h5xx_hal.h"
@@ -45,7 +45,7 @@ static uint8_t same_count = 0;
 static uint8_t same_select = 0;
 static volatile uint8_t press_edges = 0; // New presses, shared with main/game logic
 
-void guitar_io_init(void) {
+void board_io_init(void) {
 
     // Enable GPIO port clocks
     RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN;
@@ -153,3 +153,6 @@ bool select_pressed(void) {
     }
     return false;
 }
+
+//TODO
+void lives_show(uint8_t n) { (void)n; }
