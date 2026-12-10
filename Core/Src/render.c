@@ -6,6 +6,8 @@
 #include "Adafruit_ST7735_API.h"
 #include "Adafruit_ST77xx_Macros.h"
 #include "stm32h5xx_nucleo.h"
+#include "pot.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -66,6 +68,9 @@ static void draw_screen(const Game *s) {
 /** Draws every frame, for things that change constantly like ball or paddle */
 void render_frame(void) {
     if (!timer_frame_due()) return;
+
+    static uint8_t n = 0;
+    if (++n % 15 == 0) printf("pot %u\r\n", pot_raw());
 
     bool redraw = false;
     Event e;

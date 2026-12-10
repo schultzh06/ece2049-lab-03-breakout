@@ -35,14 +35,7 @@ void game_init(void) {
 void game_tick(void) {
     bool pressed = buttons_take_presses() & 1U;
     g.state_ms++;
-    //g.paddle_x = pot_position(SCREEN_W - PADDLE_W);
-    // TEMP: autopilot until pot.c works, the paddle sweeps hit point to show angle control
-    if (g.state == STATE_PLAY) {
-        int32_t x = g.ball_x / MPX - (int32_t)(g.state_ms / 1000 % 26);
-        if (x < 0) x = 0;
-        if (x > SCREEN_W - PADDLE_W) x = SCREEN_W - PADDLE_W;
-        g.paddle_x = x;
-    }
+    g.paddle_x = pot_position(SCREEN_W - PADDLE_W);
 
     switch (g.state) {
         case STATE_TITLE:
