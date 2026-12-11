@@ -26,6 +26,33 @@ static void load_level(uint8_t n) {
     }
 }
 
+static void set_lives(uint8_t n) {
+    g.lives = n;
+    lives_show(n);
+}
+
+static void start_game(void) {
+    g.score = 0;
+    set_lives(MAX_LIVES);
+    load_level(0);
+    set_state(STATE_SERVE);
+}
+
+static void ball_lost(void) {
+    set_lives(g.lives - 1);
+    set_state(g.lives > 0 ? STATE_SERVE : STATE_GAME_OVER);
+}
+
+static void level_cleared(void) {
+    if (g.lives < MAX_LIVES) set_lives(g.lives + 1);
+    if (g.level + 1 < LEVEL_COUNT) {
+        load_level(g.level + 1);
+        set_state(STATE_SERVE);
+    } else {
+        set_state(STATE_WIN);
+    }
+}
+
 void game_init(void) {
     g = (Game){ .lives = MAX_LIVES };
     lives_show(g.lives);
@@ -33,13 +60,16 @@ void game_init(void) {
 }
 
 void game_tick(void) {
-    bool pressed = buttons_take_presses() & 1U;
+    uint8_t presses = buttons_take_presses();
+    bool pressed = presses & 1U; // green: start, launch, pause
+    bool skip = presses & 2U; // red: demo shortcut, clears the level
+
     g.state_ms++;
-    g.paddle_x = pot_position(SCREEN_W - PADDLE_W);
+    if (g.state != STATE_PAUSED) g.paddle_x = pot_position(SCREEN_W - PADDLE_W);
 
     switch (g.state) {
         case STATE_TITLE:
-            if (pressed) { load_level(0); set_state(STATE_SERVE); }
+            if (pressed) start_game();
             break;
         case STATE_SERVE:
             physics_hold_ball(&g);
@@ -49,16 +79,21 @@ void game_tick(void) {
             }
             break;
         case STATE_PLAY: {
+            if (pressed) { set_state(STATE_PAUSED); break; }
+            if (skip) { level_cleared(); break; }
+
+            g.level_ms++;
             PhysicsResult r = physics_step(&g);
-            if (r == PHYS_BALL_LOST) {
-                set_state(STATE_SERVE); // TODO: lose a life
-            } else if (r == PHYS_LEVEL_CLEARED) {
-                load_level(g.level);    // TODO: next level
-                set_state(STATE_SERVE);
-            }
+            if (r == PHYS_BALL_LOST) ball_lost();
+            else if (r == PHYS_LEVEL_CLEARED) level_cleared();
             break;
         }
-        default: // TODO: other states
+        case STATE_PAUSED:
+            if (pressed) set_state(STATE_PLAY);
+            break;
+        case STATE_GAME_OVER:
+        case STATE_WIN:
+            if (pressed) set_state(STATE_TITLE);
             break;
     }
 }

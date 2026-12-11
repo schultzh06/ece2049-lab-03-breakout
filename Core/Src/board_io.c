@@ -154,5 +154,8 @@ bool select_pressed(void) {
     return false;
 }
 
-//TODO
-void lives_show(uint8_t n) { (void)n; }
+void lives_show(uint8_t n) { 
+    led_set(0, n == 3); // green
+    led_set(1, n == 2); // yellow
+    led_set(2, n == 1); // red
+}

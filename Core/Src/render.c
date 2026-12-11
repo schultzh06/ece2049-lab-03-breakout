@@ -46,6 +46,36 @@ static void draw_moving(const Game *s) {
     Display_fillRect(bx, by, BALL_SIZE, BALL_SIZE, ST77XX_WHITE);
 }
 
+/** Level, score and time. Only redraws when something changed. */
+static void draw_hud(const Game *s, bool force) {
+    static uint32_t old_score, old_sec;
+    uint32_t sec = s->level_ms / 1000; // ms -> s
+    if (!force && s->score == old_score && sec == old_sec) return;
+    old_score = s->score;
+    old_sec = sec;
+
+    char buf[32];
+    if (s->state == STATE_PAUSED)
+        snprintf(buf, sizeof buf, "Lv%u  %05lu  PAUSED", s->level + 1, (unsigned long)s->score);
+    else
+        snprintf(buf, sizeof buf, "Lv%u  %05lu  %02lu:%02lu ", s->level + 1, (unsigned long)s->score,
+                 (unsigned long)(sec / 60), (unsigned long)(sec % 60));
+
+    Display_setTextWrap(false);
+    Display_setTextSize(1, 1);
+    Display_setTextColorWithBg(ST77XX_WHITE, ST77XX_BLACK);
+    Display_setCursor(2, 1);
+    Display_print(buf);
+}
+
+static void draw_end(const Game *s, const char *msg, uint16_t color) {
+    char buf[24];
+    snprintf(buf, sizeof buf, "Score: %lu", (unsigned long)s->score);
+    draw_centered(msg, 30, 2, color);
+    draw_centered(buf, 70, 1, ST77XX_WHITE);
+    draw_centered("Press green", 95, 1, ST77XX_WHITE);
+}
+
 /** Only for full screen redraws, things that change slowly like bricks */
 static void draw_screen(const Game *s) {
     Display_fillScreen(ST77XX_BLACK);
@@ -60,17 +90,15 @@ static void draw_screen(const Game *s) {
                 for (uint8_t c = 0; c < BRICK_COLS; c++)
                     if (s->bricks[r][c]) draw_brick(r, c, s->bricks[r][c]);
             break;
-        default: // TODO: remaining screens
-            break;
+        case STATE_GAME_OVER: draw_end(s, "GAME OVER", ST77XX_RED); break;
+        case STATE_WIN:       draw_end(s, "YOU WIN!", ST77XX_GREEN); break;
+        default: break;
     }
 }
 
 /** Draws every frame, for things that change constantly like ball or paddle */
 void render_frame(void) {
     if (!timer_frame_due()) return;
-
-    static uint8_t n = 0;
-    if (++n % 15 == 0) printf("pot %u\r\n", pot_raw());
 
     bool redraw = false;
     Event e;
@@ -85,6 +113,12 @@ void render_frame(void) {
 
     Game s;
     game_snapshot(&s); // after the events, so it's never older than them
-    if (redraw && s.state != STATE_PLAY) draw_screen(&s);
-    if (s.state == STATE_SERVE || s.state == STATE_PLAY) draw_moving(&s);
+    
+    // PLAY and PAUSED keep the field that SERVE drew
+    bool field = s.state == STATE_SERVE || s.state == STATE_PLAY || s.state == STATE_PAUSED;
+    if (redraw && s.state != STATE_PLAY && s.state != STATE_PAUSED) draw_screen(&s);
+    if (field) {
+        draw_moving(&s);
+        draw_hud(&s, redraw);
+    }
 }
